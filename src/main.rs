@@ -1,6 +1,10 @@
 use minifb::{Key, Window, WindowOptions};
 use rand::Rng;
 use std::time::{Duration, Instant};
+use std::io::{self, BufRead, Write};
+
+mod api;
+use api::{GameState as ApiGameState, Action};
 
 // Game constants (from original JS)
 const WIDTH: u32 = 800;
@@ -556,6 +560,66 @@ fn get_char_pattern(c: char) -> &'static [u8; 7] {
 }
 
 fn main() {
+    // Check for command line arguments
+    let args: Vec<String> = std::env::args().collect();
+    
+    if args.contains(&"--headless".to_string()) && args.contains(&"--api".to_string()) {
+        run_headless_api();
+        return;
+    }
+    
+    run_gui();
+}
+
+fn run_headless_api() {
+    let mut game = Game::new();
+    let mut renderer = Renderer::new();
+    let mut last_update = Instant::now();
+    
+    // Send initial state
+    let state = ApiGameState::from_game(&game, &renderer.buffer, WIDTH, HEIGHT);
+    println!("{}", serde_json::to_string(&state).unwrap());
+    io::stdout().flush().unwrap();
+    
+    // Main loop - read actions from stdin
+    let stdin = io::stdin();
+    for line in stdin.lock().lines() {
+        if let Ok(line) = line {
+            // Parse action
+            if let Ok(action) = serde_json::from_str::<Action>(&line) {
+                // Execute action
+                if action.action == "jump" {
+                    game.jump();
+                }
+                // "noop" does nothing
+                
+                // Update game state (simulate one frame)
+                let now = Instant::now();
+                let elapsed = now.duration_since(last_update);
+                let delta_time = elapsed.as_secs_f32() * 60.0;  // 60 FPS
+                
+                game.update(delta_time);
+                
+                // Render frame
+                renderer.draw(&game);
+                
+                // Send new state
+                let state = ApiGameState::from_game(&game, &renderer.buffer, WIDTH, HEIGHT);
+                println!("{}", serde_json::to_string(&state).unwrap());
+                io::stdout().flush().unwrap();
+                
+                last_update = now;
+                
+                // Reset if game over
+                if game.game_over {
+                    game.reset();
+                }
+            }
+        }
+    }
+}
+
+fn run_gui() {
     let mut window = Window::new(
         "T-Rex Dino Game - Pure Rust",
         WIDTH as usize,

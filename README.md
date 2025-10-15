@@ -1,6 +1,8 @@
-# T-Rex Dino Game - Pure Rust Implementation
+# T-Rex Dino Game - Pure Rust Implementation + RL Agent
 
 A native Rust implementation of the Chrome T-Rex dinosaur game, created by analyzing and reimplementing the game logic from the original JavaScript code without any browser overhead.
+
+**Plus**: A PyTorch DDQN reinforcement learning agent that learns to play the game!
 
 ## Features
 
@@ -90,6 +92,60 @@ cargo run --release
 
 - **SPACE** or **UP ARROW** - Jump / Restart after game over
 - **ESC** - Quit
+
+## Reinforcement Learning 🤖
+
+This project includes a PyTorch DDQN (Double Deep Q-Network) implementation to train an AI agent to play the game!
+
+### Quick Start RL Training
+
+```bash
+# 1. Install Python dependencies
+cd rl
+pip install -r requirements.txt
+
+# 2. Train the agent (this will take a while!)
+python train.py --episodes 40000
+
+# Training progress is saved to rl/checkpoints/TIMESTAMP/
+```
+
+### How It Works
+
+The RL implementation is based on the [PyTorch Mario RL Tutorial](https://docs.pytorch.org/tutorials/intermediate/mario_rl_tutorial.html) and includes:
+
+- **Gymnasium Environment**: Custom wrapper around the Rust game binary
+- **DDQN Architecture**: 3-layer CNN with experience replay
+- **Headless Mode**: Game runs in API mode for fast training
+- **Frame Stacking**: 4 consecutive frames for temporal information
+- **Automatic Checkpointing**: Models saved every 500k steps
+
+See `rl/README.md` for detailed documentation.
+
+### Expected Results
+
+After 40,000 episodes of training:
+- Agent learns to jump over obstacles consistently
+- Episode length increases from ~100 to 500+ steps
+- Reward increases from ~100 to 1000+
+- Success rate improves dramatically
+
+### Project Structure
+
+```
+solve_dino/
+├── src/                    # Rust game source
+│   ├── main.rs            # Game logic + GUI + API modes
+│   └── api.rs             # JSON API for RL environment
+├── rl/                     # Reinforcement Learning
+│   ├── dino_env.py        # Gymnasium environment wrapper
+│   ├── agent.py           # DDQN agent implementation
+│   ├── train.py           # Training script
+│   ├── requirements.txt   # Python dependencies
+│   └── README.md          # Detailed RL documentation
+├── Cargo.toml             # Rust dependencies
+└── README.md              # This file
+```
 
 ## How It Works
 

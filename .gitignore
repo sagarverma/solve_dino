@@ -25,6 +25,20 @@ debug/
 # Assets (if generated)
 /assets/*.tmp
 
+# RL Training artifacts
+/rl/checkpoints/
+/rl/__pycache__/
+/rl/*.pyc
+/rl/.ipynb_checkpoints/
+
+# Python
+*.py[cod]
+*$py.class
+__pycache__/
+.Python
+venv/
+ENV/
+
 # OS
 Thumbs.db
 
